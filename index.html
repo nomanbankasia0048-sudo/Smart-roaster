@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>শিফট ক্যালেন্ডার</title>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<style>
+:root{--bg:#f0f0f0;--tx:#1b1b1b;--hd:#4a5560;--ln:#8a8a8a;--sf:#fff;--mt:#666;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1f23;--tx:#eee;--ln:#555;--sf:#2a2e33;--mt:#aaa}}
+:root[data-theme="dark"]{--bg:#1c1f23;--tx:#eee;--ln:#555;--sf:#2a2e33;--mt:#aaa}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;color:inherit}button{border:0;cursor:pointer;background:none}
+header{background:var(--hd);color:#fff;padding:8px 12px 0}
+.bar{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:6px;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:5px;flex:none}
+.logo i{background:#c33;border-radius:1px}.logo i:nth-child(3n){background:#99a}
+.title{flex:1;background:#3b444d;border:1px solid #6b7580;border-radius:8px;padding:8px 12px;font-weight:700;font-size:16px;text-align:left;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gear{font-size:24px;color:#fff;width:40px;height:40px;border-radius:50%}
+.tabs{display:flex;margin-top:8px}.tabs button{flex:1;color:#fff;font-weight:700;padding:11px 0;border-bottom:3px solid transparent;font-size:15px;text-transform:uppercase}
+.tabs button.on{border-color:#1fb59b}
+main{flex:1;display:flex;flex-direction:column;min-height:0;padding:0 4px 6px}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:6px 10px}
+.nav h2{margin:0;font-size:22px;letter-spacing:.5px}.nav button{font-size:34px;line-height:1;padding:0 12px}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.dow div{text-align:center;font-weight:800;font-size:13px;padding:4px 0;color:var(--mt)}
+.grid{flex:1;grid-template-rows:repeat(6,1fr);gap:9px 3px;padding:2px 3px;min-height:0}.c.tn{padding-bottom:16px}.c .tr{position:absolute;left:0;right:0;bottom:0;background:#FFB300;color:#222;font-size:11px;font-weight:700;padding:1px 0}
+.c{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(11px,3.3vw,15px);line-height:1.15;padding:14px 2px 2px;background:var(--sf);border-radius:10px;overflow:hidden;cursor:pointer}
+.c b{position:absolute;top:2px;right:4px;font-size:12px;font-weight:600}
+.c.o{opacity:.38}.c.t{box-shadow:inset 0 0 0 3px #000,inset 0 0 0 5px #fff}.c.t b{font-weight:900}.c.t::before{content:"আজ";position:absolute;top:0;left:0;background:#000;color:#fff;font-size:11px;font-weight:700;padding:1px 7px 2px;border-radius:0 0 8px 0;z-index:1}.c.sel{outline:3px solid #1fb59b;outline-offset:-3px}
+.pane{flex:1;overflow:auto;padding:8px 6px}
+.yg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ym{background:var(--sf);border-radius:8px;padding:5px;cursor:pointer}.ym h4{margin:0 0 3px;font-size:12px;text-align:center}
+.ymg{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}.ymg i{aspect-ratio:1;background:var(--bg);font-size:7px;display:grid;place-items:center;font-style:normal}
+.sum{background:var(--sf);border-radius:12px;padding:6px 14px}.sr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bg)}.sr:last-child{border:0}
+.dot{width:18px;height:18px;border-radius:5px;flex:none}.sr span{flex:1}.sr strong{font-size:18px}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.ov.on{display:flex}
+.oh{display:flex;align-items:center;gap:8px;background:var(--hd);color:#fff;padding:10px 12px;font-weight:700;font-size:17px}.oh button{color:#fff;font-size:22px;padding:0 8px}
+.ob{flex:1;overflow:auto;padding:12px 12px calc(30px + env(safe-area-inset-bottom,0px))}
+.card{background:var(--sf);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:15px}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.f label{font-size:12px;color:var(--mt);font-weight:700}
+input[type=text],input[type=time],select{padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);width:100%}
+.btn{background:#1fb59b;color:#fff;font-weight:700;padding:11px 14px;border-radius:10px;width:100%;margin-top:6px}.btn.g{background:var(--bg);color:var(--tx);border:1px solid var(--ln)}.btn.r{background:#d33}
+.st{font-size:13px;color:var(--mt);margin-top:8px;min-height:18px}
+.sh{display:grid;grid-template-columns:44px 1fr 70px 36px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bg)}
+.sh input[type=color]{width:44px;height:38px;border:0;padding:0;background:none}
+.sh input[type=text]{padding:8px}.sh .tm{grid-column:2/4}.sh .al{grid-column:2/-1}.toast{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));background:#1fb59b;color:#fff;padding:14px;border-radius:12px;font-weight:700;z-index:50;box-shadow:0 6px 20px #0006}.sh .x{color:#d33;font-size:20px}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px #0005;z-index:30;display:none;max-height:75%;overflow:auto}
+.sheet.on{display:block}.sheet h3{margin:0 0 10px;font-size:16px}
+.pick{display:flex;align-items:center;gap:10px;width:100%;padding:11px 8px;text-align:left;border-radius:10px}.pick:active{background:var(--bg)}.pick small{color:var(--mt);margin-left:auto}
+.mask{position:fixed;inset:0;background:#0006;z-index:25;display:none}.mask.on{display:block}
+.hint{text-align:center;color:var(--mt);padding:6px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+ <div class="bar"><div class="logo"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <button class="title" id="ttl"></button><button class="gear" id="gear" aria-label="সেটিংস">⚙</button></div>
+ <div class="tabs"><button id="tM" class="on"></button><button id="tY"></button><button id="tS">সারসংক্ষেপ</button></div>
+</header>
+<main>
+ <div id="vM" style="display:flex;flex-direction:column;flex:1;min-height:0">
+  <div class="nav"><button id="pv" aria-label="আগের মাস">‹</button><h2 id="mt"></h2><button id="nx" aria-label="পরের মাস">›</button></div>
+  <div class="dow" id="dow"></div><div class="grid" id="grid"></div>
+  <div id="chips" style="display:none"></div><div class="hint" id="hint"></div>
+ </div>
+ <div class="pane" id="vY" style="display:none"></div>
+ <div class="pane" id="vS" style="display:none"></div>
+</main>
+
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet"></div>
+
+<div class="ov" id="set">
+ <div class="oh"><button id="back" aria-label="ফিরে যান">←</button>সেটিংস</div>
+ <div class="ob">
+  <div class="card"><h3>প্রোফাইল</h3>
+   <div class="f"><label>ক্যালেন্ডারের নাম</label><input type="text" id="sName"></div>
+   <div class="f"><label>আপনার নাম (এক্সেল ফাইলে যেভাবে লেখা)</label><input type="text" id="uName" placeholder="যেমন: NOMAN"></div>
+   <div class="f"><label>থিম</label><select id="theme"><option value="auto">ফোনের সেটিং অনুযায়ী</option><option value="light">লাইট</option><option value="dark">ডার্ক</option></select></div>
+  </div>
+  <div class="card"><h3>এক্সেল ফাইল থেকে রোস্টার আনুন (Attachment)</h3>
+   <div class="f"><input type="file" id="file" accept=".xlsx"></div>
+   <div class="f"><label>শিট</label><select id="sheetSel"><option value="__ALL__">সব LIST শিটে খুঁজুন</option></select></div>
+   <button class="btn" id="imp">রোস্টার আনুন</button>
+   <button class="btn g" id="clr">সব ডিউটি মুছুন</button>
+   <div class="st" id="st"></div>
+  </div>
+  <div class="card"><h3>ডিউটির আগে অ্যালার্ম</h3>
+   <div class="st" style="margin:0 0 8px">ডিউটি থাকলে শুরুর নির্দিষ্ট ঘণ্টা আগে, না থাকলে আগের দিন নির্দিষ্ট সময়ে নীরব নোটিফিকেশন আসবে (অ্যাপ খোলা থাকলে)।</div>
+    <div class="f"><label>পরের দিন ডিউটি থাকলে — আগের দিন কটায় জানাবে</label><input type="time" id="dT"></div>
+   <div class="f"><label>পরের দিন ডিউটি না থাকলে — আগের দিন কটায় জানাবে</label><input type="time" id="fT"></div>
+   <label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" id="nOn" style="width:20px;height:20px"> নোটিফিকেশন চালু (Enable)</label><button class="btn" id="ntf">নোটিফিকেশন অনুমতি ও সময় নির্ধারণ</button><button class="btn g" id="ntT">টেস্ট নোটিফিকেশন (Test)</button><div class="st" id="ntfs"></div>
+    <label style="display:flex;gap:10px;align-items:center;margin:10px 0 6px"><input type="checkbox" id="aOn" style="width:20px;height:20px"> সকালের অ্যালার্ম চালু</label>
+    <div class="st" style="margin:0 0 8px">সকালের শিফটের অ্যালার্ম সময় নিচে "শিফটসমূহ"-এ প্রতিটি শিফটের নিচে ঠিক করুন (ডিফল্ট: Morning 1 → ০৬:০০, Morning 2 → ০৬:৩০, Regular → ০৮:০০)। অ্যালার্মের শব্দ বদলাতে নিজের ফাইলটি GitHub প্রজেক্টে alarm.mp3 নামে আপলোড করে নতুন APK বানান।</div>
+    <button class="btn g" id="ntA">টেস্ট অ্যালার্ম (Test Alarm)</button>
+  </div>
+  <div class="card"><h3>শিফটসমূহ</h3><div id="shl"></div>
+   <button class="btn" id="addSh">+ নতুন শিফট যোগ করুন</button>
+   <button class="btn g" id="rst">ডিফল্ট শিফট ফিরিয়ে আনুন</button>
+  </div>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const DEF=[
+ {id:'M1',label:'Morning 1',code:'M1',time:'08:00–16:00',color:'#F48FB1',alarmAt:'06:00'},
+ {id:'M2',label:'Morning 2',code:'M2',time:'09:00–17:00',color:'#8590C8',alarmAt:'06:30'},
+ {id:'R',label:'Regular',code:'R',time:'10:00–18:00',color:'#ED1C24',alarmAt:'08:00'},
+ {id:'E1',label:'Evening',code:'E1',time:'13:30–21:30',color:'#80CBC4'},
+ {id:'E2',label:'Evening 2',code:'E2',time:'14:00–22:00',color:'#6BCFF8'},
+ {id:'N',label:'Night',code:'N',time:'21:30–08:00',color:'#000000'},
+ {id:'OFF',label:'OFF',code:'OFF',time:'',color:'#CCCCCC'}];
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=()=>{try{localStorage.setItem('sc_state',JSON.stringify(S))}catch(e){}clearTimeout(sv.t);sv.t=setTimeout(()=>sched(),1500)};
+let S=Object.assign({shifts:JSON.parse(JSON.stringify(DEF)),days:{},name:'',title:'Schedule of Bank Asia',theme:'auto'},ld('sc_state',{}));
+const BN=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const DN=['রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র','শনি'];
+const SOFT={'#F4A6C0':'#F48FB1','#7C8CD9':'#8590C8','#E4572E':'#ED1C24','#6FCFB8':'#80CBC4','#5BC0EB':'#6BCFF8','#1F2933':'#000000','#D9DEE3':'#CCCCCC'};S.shifts.forEach(s=>{if(SOFT[s.color])s.color=SOFT[s.color]});
+const OLDT={M1:'08:00–15:00',M2:'09:00–16:00',R:'10:00–17:00',E1:'14:30–21:30',E2:'15:00–22:00'},NEWT={M1:'08:00–16:00',M2:'09:00–17:00',R:'10:00–18:00',E1:'13:30–21:30',E2:'14:00–22:00'};S.shifts.forEach(s=>{if(OLDT[s.id]&&s.time===OLDT[s.id])s.time=NEWT[s.id]});
+const ALM={M1:'06:00',M2:'06:30',R:'08:00'};S.shifts.forEach(s=>{if(s.alarmAt===undefined&&ALM[s.id])s.alarmAt=ALM[s.id]});
+const n=new Date();let Y=n.getFullYear(),M=n.getMonth(),sel='',tab='M',wb=null;
+const pad=x=>String(x).padStart(2,'0'),key=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const shOf=id=>S.shifts.find(s=>s.id===id);
+const fg=c=>{const v=parseInt(c.slice(1),16);return .299*(v>>16)+.587*(v>>8&255)+.114*(v&255)>150?'#1b1b1b':'#fff'};
+const bn=x=>String(x).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+function theme(){const r=document.documentElement;S.theme==='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',S.theme)}
+
+function cell(y,m,d,other){
+ const k=key(y,m,d),s=shOf(S.days[k]),e=document.createElement('div');
+ e.className='c'+((S.tr||{})[k]?' tn':'')+(other?' o':'')+(k===key(n.getFullYear(),n.getMonth(),n.getDate())?' t':'')+(k===sel?' sel':'');
+ e.innerHTML=`<b>${d}</b>${s?s.label+((S.cap||{})[k]&&s.id!=='OFF'?'<br><span style="font-weight:800;font-size:11px">Captain</span>':''):''}`;
+ if((S.tr||{})[k])e.insertAdjacentHTML('beforeend','<span class="tr">ট্রেনিং</span>');if(s){e.style.background=s.color;e.style.color=s.id==='OFF'?'#6b1d1d':fg(s.color)}
+ const go=()=>{sel=k;openDay(k)};let tm=0;
+ e.ondblclick=go;
+ e.addEventListener('touchstart',()=>{clearTimeout(tm);tm=setTimeout(go,550)},{passive:true});
+ ['touchend','touchmove','touchcancel'].forEach(n=>e.addEventListener(n,()=>clearTimeout(tm),{passive:true}));
+ e.oncontextmenu=ev=>{ev.preventDefault();clearTimeout(tm);go()};
+ return e}
+function month(){
+ $('mt').textContent=`${BN[M]} ${bn(Y)}`.toUpperCase();$('tM').textContent=BN[M];$('tY').textContent=bn(Y);
+ const g=$('grid');g.innerHTML='';const f=(new Date(Y,M,1).getDay()+5)%7,dim=new Date(Y,M+1,0).getDate(),pd=new Date(Y,M,0).getDate();
+ for(let i=0;i<42;i++){
+  const d=i-f+1;
+  if(d<1)g.appendChild(cell(M?Y:Y-1,(M+11)%12,pd+d,1));
+  else if(d>dim)g.appendChild(cell(M<11?Y:Y+1,(M+1)%12,d-dim,1));
+  else g.appendChild(cell(Y,M,d,0))}
+ $('hint').textContent=Object.keys(S.days).length?'':'⚙ সেটিংস থেকে এক্সেল ফাইল আনুন, অথবা যেকোনো তারিখে চেপে ধরে শিফট দিন';
+ const pm=`${Y}-${pad(M+1)}`,cn={};let td=0;
+ Object.entries(S.days).forEach(([k,v])=>{if(k.startsWith(pm)){cn[v]=(cn[v]||0)+1;if(v!=='OFF')td++}});
+ $('chips').innerHTML=td||cn.OFF?`<span style="padding:4px 10px;font-weight:700;font-size:13px">মোট ডিউটি ${bn(td)}</span>`+S.shifts.filter(s=>cn[s.id]).map(s=>`<span style="background:${s.color};color:${s.id==='OFF'?'#6b1d1d':fg(s.color)};padding:4px 10px;border-radius:8px;font-weight:700;font-size:13px">${s.id==='OFF'?'OFF':s.code} ${bn(cn[s.id])}</span>`).join(''):'';
+}
+function year(){
+ let h='<div class="yg">';
+ for(let m=0;m<12;m++){
+  const f=(new Date(Y,m,1).getDay()+5)%7,dim=new Date(Y,m+1,0).getDate();let c='';
+  for(let i=0;i<f;i++)c+='<i style="background:none"></i>';
+  for(let d=1;d<=dim;d++){const s=shOf(S.days[key(Y,m,d)]);c+=`<i style="${s?`background:${s.color};color:${fg(s.color)}`:''}">${d}</i>`}
+  h+=`<div class="ym" data-m="${m}"><h4>${BN[m]}</h4><div class="ymg">${c}</div></div>`}
+ $('vY').innerHTML=h+'</div>';
+ $('vY').querySelectorAll('.ym').forEach(e=>e.onclick=()=>{M=+e.dataset.m;setTab('M')})}
+function summary(){
+ const p=`${Y}-${pad(M+1)}`,cnt={};let tot=0;
+ Object.entries(S.days).forEach(([k,v])=>{if(k.startsWith(p)){cnt[v]=(cnt[v]||0)+1;if(v!=='OFF')tot++}});
+ let h=`<div class="sum"><div class="sr"><span><b>${BN[M]} ${bn(Y)}</b> — মোট ডিউটি</span><strong>${bn(tot)}</strong></div>`;
+ S.shifts.forEach(s=>h+=`<div class="sr"><i class="dot" style="background:${s.color}"></i><span>${s.label}${s.time?` <small style="color:var(--mt)">${s.time}</small>`:''}</span><strong>${bn(cnt[s.id]||0)}</strong></div>`);
+ $('vS').innerHTML=h+'</div>'}
+function setTab(t){tab=t;
+ $('vM').style.display=t==='M'?'flex':'none';$('vY').style.display=t==='Y'?'block':'none';$('vS').style.display=t==='S'?'block':'none';
+ ['M','Y','S'].forEach(x=>$('t'+x).classList.toggle('on',x===t));render()}
+function render(){$('ttl').textContent=S.title;theme();month();if(tab==='Y')year();if(tab==='S')summary()}
+function shift(d){M+=d;if(M<0){M=11;Y--}if(M>11){M=0;Y++}render()}
+$('pv').onclick=()=>shift(-1);$('nx').onclick=()=>shift(1);
+$('tM').onclick=()=>setTab('M');$('tY').onclick=()=>setTab('Y');$('tS').onclick=()=>setTab('S');
+let sx=0;$('grid').addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+$('grid').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>70)shift(dx<0?1:-1)});
+$('dow').innerHTML=[2,3,4,5,6,0,1].map(i=>DN[i]).map(d=>`<div>${d}</div>`).join('');
+
+function openDay(k){
+ const [y,m,d]=k.split('-').map(Number),dt=new Date(y,m-1,d);
+ let h=`<h3>${bn(d)} ${BN[m-1]} ${bn(y)}, ${DN[dt.getDay()]}</h3>`;
+ S.shifts.forEach(s=>h+=`<button class="pick" data-id="${s.id}"><i class="dot" style="background:${s.color}"></i>${s.label}<small>${s.time}</small></button>`);
+ h+=`<button class="pick" data-id=""><i class="dot" style="background:none;border:1px dashed var(--mt)"></i>খালি করুন</button>`;
+ h+=`<button class="pick" data-id="__cap"><i class="dot" style="background:none;border:2px solid var(--mt)"></i>ক্যাপ্টেন (-C) ${(S.cap||{})[k]?'বন্ধ করুন':'চালু করুন'}</button>`;h+=`<button class="pick" data-id="__tr"><i class="dot" style="background:#FFB300"></i>ট্রেনিং ${(S.tr||{})[k]?'বন্ধ করুন':'চালু করুন'}</button>`;$('sheet').innerHTML=h;$('sheet').classList.add('on');$('mask').classList.add('on');
+ $('sheet').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{if(b.dataset.id==='__cap'){S.cap=S.cap||{};S.cap[k]?delete S.cap[k]:S.cap[k]=1;sv();closeSheet();render();return}if(b.dataset.id==='__tr'){S.tr=S.tr||{};S.tr[k]?delete S.tr[k]:S.tr[k]=1;sv();closeSheet();render();return}if(!b.dataset.id&&S.cap)delete S.cap[k];b.dataset.id?S.days[k]=b.dataset.id:delete S.days[k];sv();closeSheet();render()});
+ render();}
+function closeSheet(){$('sheet').classList.remove('on');$('mask').classList.remove('on')}
+$('mask').onclick=closeSheet;
+
+/* ---------- Settings ---------- */
+function shList(){
+ $('shl').innerHTML='';
+ S.shifts.forEach((s,i)=>{
+  const r=document.createElement('div');r.className='sh';
+  r.innerHTML=`<input type="color" value="${s.color}"><input type="text" value="${s.label.replace(/"/g,'&quot;')}" placeholder="নাম"><input type="text" value="${s.code}" placeholder="কোড"><button class="x" aria-label="মুছুন">✕</button><input class="tm" type="text" value="${s.time}" placeholder="সময়, যেমন 09:00–16:00"><div class="al" style="grid-column:2/-1;display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mt)">সকালের অ্যালার্ম সময়<input type="time" value="${s.alarmAt||''}" style="padding:6px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)"></div>`;
+  const q=r.querySelectorAll('input');
+  q[0].oninput=()=>{s.color=q[0].value;sv();render()};
+  q[1].oninput=()=>{s.label=q[1].value;sv();render()};
+  q[2].oninput=()=>{s.code=q[2].value.toUpperCase();sv()};
+  q[3].oninput=()=>{s.time=q[3].value;sv()};
+  q[4].oninput=()=>{s.alarmAt=q[4].value;sv()};
+
+  r.querySelector('.x').onclick=()=>{if(s.id==='OFF'){toast('OFF শিফট মোছা যাবে না');return}if(confirm(`“${s.label}” শিফট মুছবেন? এই শিফটের সব দিন খালি হয়ে যাবে।`)){S.shifts.splice(i,1);Object.keys(S.days).forEach(k=>{if(S.days[k]===s.id)delete S.days[k]});sv();shList();render()}};
+  $('shl').appendChild(r)})}
+$('addSh').onclick=()=>{S.shifts.push({id:'C'+Date.now(),label:'নতুন শিফট',code:'X'+(S.shifts.length+1),time:'',color:'#FFB74D'});sv();shList();render()};
+$('rst').onclick=()=>{if(confirm('শিফটগুলো ডিফল্টে ফিরবে। নিশ্চিত?')){S.shifts=JSON.parse(JSON.stringify(DEF));sv();shList();render()}};
+$('gear').onclick=()=>{$('nOn').checked=S.notif!==false;$('dT').value=S.dTime||'18:00';$('aOn').checked=S.alarmOn!==false;$('fT').value=S.fTime||'12:00';$('sName').value=S.title;$('uName').value=S.name;$('theme').value=S.theme;shList();$('set').classList.add('on')};
+$('back').onclick=()=>{$('set').classList.remove('on');render()};
+$('ttl').onclick=$('gear').onclick;
+$('sName').oninput=()=>{S.title=$('sName').value;sv()};
+$('uName').oninput=()=>{S.name=$('uName').value.trim();sv()};
+$('theme').onchange=()=>{S.theme=$('theme').value;sv();theme()};
+$('clr').onclick=()=>{if(confirm('সংরক্ষিত সব ডিউটি মুছে যাবে। নিশ্চিত?')){S.days={};S.cap={};S.tr={};sv();$('st').textContent='ডিউটি মুছে ফেলা হয়েছে।'}};
+
+/* ---------- Excel import ---------- */
+const txt=v=>v==null?'':typeof v==='object'?(v.richText?v.richText.map(a=>a.text).join(''):v.result!=null?String(v.result):v.text||''):String(v);
+function dkey(v){let d=null;if(v instanceof Date)d=new Date(v.getUTCFullYear(),v.getUTCMonth(),v.getUTCDate());else if(typeof v==='number'){const t=new Date(Date.UTC(1899,11,30)+v*864e5);d=new Date(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate())}
+ return d&&!isNaN(d)?key(d.getFullYear(),d.getMonth(),d.getDate()):''}
+function dark(c){const f=c.fill;if(!f||f.type!=='pattern'||!f.fgColor)return false;const a=f.fgColor.argb;if(a){const v=parseInt(a.slice(-6),16);return .299*(v>>16)+.587*(v>>8&255)+.114*(v&255)<75}return f.fgColor.tint!==undefined&&Number(f.fgColor.tint)<-.35}
+function blue(c){const f=c.fill;if(!f||f.type!=='pattern'||!f.fgColor)return false;const g=f.fgColor;if(g.argb){const v=parseInt(g.argb.slice(-6),16),r=v>>16,gg=v>>8&255,b=v&255;return (b>=gg&&b>r+30)||(r>180&&gg<90&&b<90)}return [3,4,8].includes(g.theme)}
+const colN=s=>{let n=0;for(const ch of s)n=n*26+ch.charCodeAt(0)-64;return n};
+function groups(ws){
+ const merges=(ws.model.merges||[]).map(m=>{const x=m.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/);return x&&{s:colN(x[1]),r:+x[2],e:colN(x[3])}}).filter(Boolean),g=[];
+ for(let r=1;r<=8;r++)for(let c=3;c<=Math.min(ws.columnCount,30);c++){
+  const t=txt(ws.getCell(r,c).value).trim().toLowerCase();
+  const id=/^morning/.test(t)?'M1':/^regular/.test(t)?'R':/^evening/.test(t)?'E1':/^night/.test(t)?'N':'';
+  if(!id)continue;const m=merges.find(x=>x.r===r&&x.s===c);g.push({s:c,e:m?m.e:c,id})}
+ return g}
+function guess(ws,t,c,gr){
+ const T=t.toUpperCase(),parts=T.split(/[-*\s]+/).slice(1);
+ for(const p of parts){const s=S.shifts.find(s=>s.code&&s.code.toUpperCase()===p&&s.id!=='OFF');if(s)return s.id}
+ if(/^NIGHT/i.test(ws.name))return 'N';
+ const g=gr.find(x=>c>=x.s&&c<=x.e);return g?g.id:''}
+function has(t,nm){const a=t.toUpperCase().replace(/\s+/g,' ').trim(),b=nm.toUpperCase().trim();return !!b&&(a===b||a.startsWith(b+'-')||a.startsWith(b+'*')||a.startsWith(b+' '))}
+function trainDays(ws){const o={};for(let r=1;r<=ws.rowCount;r++){const dk=dkey(ws.getCell(r,1).value);if(dk&&/-\s*T\s*$/i.test(txt(ws.getCell(r,2).value).trim()))o[dk]=1}return o}
+function parse(ws,nm,cp){
+ const out={},gr=groups(ws);
+ for(let r=1;r<=ws.rowCount;r++){
+  const dk=dkey(ws.getCell(r,1).value);if(!dk)continue;
+  for(let c=3;c<=Math.min(ws.columnCount,30);c++){
+   const cl=ws.getCell(r,c),t=txt(cl.value).trim();if(!has(t,nm))continue;
+   const id=dark(cl)||blue(cl)?'OFF':guess(ws,t,c,gr);if(id&&!out[dk]){out[dk]=id;if(cp&&id!=='OFF'&&t.toUpperCase().split(/[-*\s]+/).slice(1).includes('C'))cp[dk]=1}}}
+ return out}
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;$('st').textContent='ফাইল পড়া হচ্ছে…';
+ try{wb=new ExcelJS.Workbook();await wb.xlsx.load(await f.arrayBuffer());
+  $('sheetSel').innerHTML='<option value="__ALL__">সব LIST শিটে খুঁজুন</option>'+wb.worksheets.map(w=>`<option>${w.name}</option>`).join('');
+  $('st').textContent=`${f.name} লোড হয়েছে। এবার “রোস্টার আনুন” চাপুন।`}
+ catch(err){wb=null;$('st').textContent='ফাইল পড়া যায়নি। .xlsx ফাইল দিন। '+err.message}};
+$('imp').onclick=()=>{
+ if(!wb){$('st').textContent='আগে এক্সেল ফাইল বেছে নিন।';return}
+ const nm=$('uName').value.trim();if(!nm){$('st').textContent='আপনার নাম লিখুন।';return}
+ const v=$('sheetSel').value,sheets=v==='__ALL__'?wb.worksheets.filter(w=>/^(LIST|NIGHT)/i.test(w.name)):[wb.getWorksheet(v)];
+ let all={},capAll={},trAll={};sheets.forEach(w=>{Object.assign(trAll,trainDays(w));const cp={},p=parse(w,nm,cp);for(const k in p){if(!all[k]||all[k]==='OFF'){all[k]=p[k];if(cp[k])capAll[k]=1;else delete capAll[k]}else if(all[k]===p[k]&&cp[k])capAll[k]=1}});
+ const ks=Object.keys(all).sort();
+ if(!ks.length){$('st').textContent='এই নামে কোনো ডিউটি পাওয়া যায়নি। নামের বানান দেখুন।';return}
+ const ms=new Set(ks.map(k=>k.slice(0,7)));Object.keys(S.days).forEach(k=>{if(ms.has(k.slice(0,7)))delete S.days[k]});S.cap=S.cap||{};Object.keys(S.cap).forEach(k=>{if(ms.has(k.slice(0,7)))delete S.cap[k]});Object.assign(S.cap,capAll);S.tr=S.tr||{};Object.keys(S.tr).forEach(k=>{if(ms.has(k.slice(0,7)))delete S.tr[k]});Object.assign(S.tr,trAll);Object.assign(S.days,all);sv();Y=+ks[0].slice(0,4);M=+ks[0].slice(5,7)-1;
+ $('st').textContent=`${ks.length}টি দিনের ডিউটি যোগ হয়েছে। পিছনের তীর চেপে ক্যালেন্ডার দেখুন।`;render()};
+
+/* ---------- Alarms ---------- */
+let fired=ld('sc_fired',{});
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);t.onclick=()=>t.remove();setTimeout(()=>t.remove(),20000)}
+function notify(m){toast('🔔 '+m);try{if(Notification.permission==='granted')new Notification('Shift Calendar',{body:m,silent:true})}catch(e){}}
+function LNp(){return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications}
+function t12(x){const m=x.match(/(\d{1,2}):(\d{2})/);if(!m)return x;let h=+m[1];const ap=h>=12?'PM':'AM';h=h%12||12;return pad(h)+':'+m[2]+' '+ap}
+function dutyMsg(s,k,w){const ts=(s.time||'').match(/\d{1,2}:\d{2}/g)||[],r=ts.length>1?t12(ts[0])+' – '+t12(ts[1]):(s.time||s.label);return `${w}'s Duty (${k.slice(8)}/${k.slice(5,7)}/${k.slice(0,4)}): ${r}${(S.cap||{})[k]?' (Captain)':''}${(S.tr||{})[k]?' + Training':''}. Get ready for your duty!`}
+function plans(){
+ const out=[],mo=new Set(Object.keys(S.days).map(k=>k.slice(0,7)));
+ const [dh,dm]=(S.dTime||'18:00').split(':').map(Number),[fh,fm]=(S.fTime||'12:00').split(':').map(Number);
+ for(let o=0;o<=45;o++){
+  const d=new Date();d.setDate(d.getDate()+o);
+  const y=d.getFullYear(),m=d.getMonth(),dd=d.getDate(),k=key(y,m,dd),s=shOf(S.days[k]),duty=s&&s.id!=='OFF';
+  if(!duty&&!mo.has(k.slice(0,7)))continue;
+  const id=+k.replace(/-/g,'')*10;
+  out.push({id,at:new Date(y,m,dd-1,duty?dh:fh,duty?dm:fm).getTime(),ch:'duty',title:duty?'Duty Reminder':'Schedule Reminder',body:duty?dutyMsg(s,k,'Tomorrow'):'Tomorrow you have no schedule. Enjoy the day! 🎉'});
+  if(duty&&s.alarmAt&&S.alarmOn!==false){const [ah,am]=s.alarmAt.split(':').map(Number),st=(s.time||'').match(/\d{1,2}:\d{2}/);
+   out.push({id:id+1,at:new Date(y,m,dd,ah,am).getTime(),ch:'alarm',title:'Duty Alarm',body:`Wake up! ${s.label} duty${st?' starts at '+t12(st[0]):''}${(S.cap||{})[k]?' (Captain)':''}${(S.tr||{})[k]?' + Training':''}.`})}}
+ return out}
+async function mkch(LN){
+ try{await LN.createChannel({id:'duty',name:'Duty Reminder',importance:3,vibration:true})}catch(e){}
+ try{await LN.createChannel({id:'alarm',name:'Duty Alarm',importance:5,vibration:true,sound:'alarm_tone'})}catch(e){}}
+const lnItem=(x,at)=>({id:x.id,title:x.title,body:x.body,channelId:x.ch,smallIcon:'ic_stat_calendar',largeIcon:'notif_large',schedule:{at:new Date(at||x.at),allowWhileIdle:true}});
+async function sched(){
+ const LN=LNp();if(!LN)return;
+ try{
+  const pd=await LN.getPending();if(pd.notifications.length)await LN.cancel({notifications:pd.notifications.map(x=>({id:x.id}))});
+  if(S.notif===false)return;
+  let p=await LN.checkPermissions();if(p.display!=='granted')p=await LN.requestPermissions();if(p.display!=='granted')return;
+  await mkch(LN);
+  const now=Date.now(),list=plans().filter(x=>x.at>now).map(x=>lnItem(x));
+  if(list.length)await LN.schedule({notifications:list});
+ }catch(e){}}
+function remind(){
+ if(S.notif===false||LNp()||!Object.keys(S.days).length)return;
+ const now=Date.now();
+ plans().forEach(x=>{if(now>=x.at&&now<x.at+6*36e5&&!fired[x.id]){fired[x.id]=1;try{localStorage.setItem('sc_fired',JSON.stringify(fired))}catch(e){}notify(x.title+': '+x.body)}})}
+setInterval(remind,30000);remind();sched();
+document.addEventListener('pointerdown',()=>{try{if(Notification.permission==='default')Notification.requestPermission().then(remind)}catch(e){}},{once:true});
+async function exactOk(LN){try{const e=await LN.checkExactNotificationSetting();if(e.exact_alarm!=='granted')await LN.changeExactNotificationSetting()}catch(e){}}
+$('dT').onchange=()=>{S.dTime=$('dT').value||'18:00';sv()};$('fT').onchange=()=>{S.fTime=$('fT').value||'12:00';sv()};
+$('nOn').onchange=()=>{S.notif=$('nOn').checked;sv()};$('aOn').onchange=()=>{S.alarmOn=$('aOn').checked;sv()};
+async function testN(ch){const LN=LNp(),title=ch==='alarm'?'Duty Alarm':'Duty Reminder',body=ch==='alarm'?'Test alarm: Wake up! Morning 2 duty starts at 09:00 AM.':"Test: Tomorrow's Duty: 08:00 AM – 04:00 PM. Get ready for your duty!";
+ if(LN){try{let p=await LN.checkPermissions();if(p.display!=='granted')p=await LN.requestPermissions();if(p.display!=='granted'){$('ntfs').textContent='নোটিফিকেশনের অনুমতি দেওয়া হয়নি।';return}
+  await mkch(LN);await LN.schedule({notifications:[lnItem({id:ch==='alarm'?2:1,title,body,ch},Date.now()+2000)]});$('ntfs').textContent='টেস্ট পাঠানো হয়েছে, ২ সেকেন্ড অপেক্ষা করুন।'}catch(e){$('ntfs').textContent='ত্রুটি: '+e.message}}
+ else{notify(title+': '+body);try{if(Notification.permission==='default')Notification.requestPermission()}catch(e){}$('ntfs').textContent='টেস্ট বার্তা দেখানো হয়েছে (ব্রাউজারে)।'}}
+$('ntT').onclick=()=>testN('duty');$('ntA').onclick=()=>testN('alarm');
+$('ntf').onclick=async()=>{const LN=LNp();
+ if(LN){await exactOk(LN);await sched();$('ntfs').textContent='ফোনের নোটিফিকেশন ও অ্যালার্ম নির্ধারিত হয়েছে (আগামী ৪৫ দিন)।';return}
+ try{const p=await Notification.requestPermission();$('ntfs').textContent=p==='granted'?'নোটিফিকেশন চালু হয়েছে।':'অনুমতি দেওয়া হয়নি।'}
+ catch(e){$('ntfs').textContent='এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই; অ্যাপ খোলা থাকলে স্ক্রিনে বার্তা দেখাবে।'}};
+render();
+</script>
+</body>
+</html>
